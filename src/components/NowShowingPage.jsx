@@ -10,7 +10,7 @@ const films = [
     year: '2025',
     role: 'Director',
     thumbnail: '/assets/thumbnails/jealousbf.png',
-    onFestivalCircuit: true,
+    videoUrl: 'https://youtu.be/aKyOTh-tpYk',
   },
   {
     id: 2,
