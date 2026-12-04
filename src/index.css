@@ -1,23 +1,26 @@
+/* Custom fonts for vintage cinema aesthetic - must precede @font-face and other rules */
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+@import "tailwindcss";
+
 @font-face {
   font-family: 'NeueHelvetica';
   src: url('/fonts/NeueHelveticaBQ-Bold.otf') format('opentype');
   font-weight: bold;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Montserrat';
   src: url('/fonts/Montserrat-ExtraLight.ttf') format('truetype');
   font-weight: 200;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'CCDutchCourageDark';
   src: url('/fonts/CCDutchCourageDark.ttf') format('truetype');
+  font-display: swap;
 }
-
-/* Custom fonts for vintage cinema aesthetic */
-@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
-@import "tailwindcss";
 
 /* CSS Custom Properties for Screen Calibration */
 :root {
@@ -50,53 +53,40 @@
   --gold-accent: #c4a882;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html, body, #root {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--cinema-black);
-}
-
-body {
-  font-family: 'Courier Prime', 'Courier New', monospace;
-  color: var(--cinema-black);
-}
-
-/* Mobile-specific adjustments */
-@media (max-width: 767px) {
   html, body, #root {
-    overflow: auto;
-    overflow-x: hidden;
-    height: auto;
-    min-height: 100%;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--cinema-black);
   }
 
-  /* Ensure smooth scrolling on iOS */
   body {
-    -webkit-overflow-scrolling: touch;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    color: var(--cinema-black);
   }
 
-  /* Prevent horizontal scroll on mobile */
-  body {
-    overflow-x: hidden;
-  }
+  /* Mobile-specific adjustments */
+  @media (max-width: 767px) {
+    html, body, #root {
+      overflow: auto;
+      overflow-x: hidden;
+      height: auto;
+      min-height: 100%;
+    }
 
-  /* Mobile typography adjustments */
-  body {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  /* Ensure tap targets are large enough */
-  a, button {
-    min-height: 44px;
-    min-width: 44px;
+    body {
+      -webkit-overflow-scrolling: touch;
+      overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.5;
+    }
   }
 }
 

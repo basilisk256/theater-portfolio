@@ -1,74 +1,77 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const films = [
   {
     id: 1,
     title: 'THE JEALOUS BOYFRIEND AND A MAN UNDER THE BED',
+    year: '2025',
     color: '#1a1a2e',
     textColor: '#ffffff',
     thumbnail: '/assets/thumbnails/jealousbf.png',
     titleImage: '/assets/titles/jealousbf.png',
-    titleScale: 1.2,
+    titleScale: 1.08,
+    featured: true,
     videoUrl: 'https://youtu.be/aKyOTh-tpYk',
   },
   {
     id: 2,
     title: 'BATCH 9e',
+    year: '2024',
     color: '#0f3460',
     textColor: '#e94560',
     thumbnail: '/assets/thumbnails/batch9e.jpg',
     titleImage: '/assets/titles/batch9e.png',
-    videoUrl: 'https://youtu.be/H3ljzv12g5E'
+    videoUrl: 'https://youtu.be/H3ljzv12g5E',
   },
   {
     id: 3,
     title: 'FISH DELIVERY #95',
+    year: '2024',
     color: '#16213e',
     textColor: '#f1f1f1',
     thumbnail: '/assets/thumbnails/fishdelivery.jpg',
     titleImage: '/assets/titles/fishdelivery.png',
-    videoUrl: 'https://youtu.be/1ASspcJOmys'
+    videoUrl: 'https://youtu.be/1ASspcJOmys',
   },
   {
     id: 4,
     title: '1690 PHOTOGRAPHS OF 9/11 IN STOP MOTION',
+    year: '2023',
     color: '#1a1a1a',
     textColor: '#c4a35a',
     thumbnail: '/assets/thumbnails/911thumbnail.png',
     titleImage: '/assets/titles/1690.png',
-    titleScale: 1.2,
-    videoUrl: 'https://youtu.be/8IJGYRLbktw'
+    titleScale: 1.15,
+    videoUrl: 'https://youtu.be/8IJGYRLbktw',
   },
   {
     id: 5,
     title: 'FROG AND TOAD THEME',
+    year: '2024',
     color: '#1e5128',
     textColor: '#d8e9a8',
     thumbnail: '/assets/thumbnails/frogandtoad.png',
     titleImage: '/assets/titles/frogandtoad.png',
-    titleScale: 1.2,
-    videoUrl: 'https://youtu.be/3tG_8cL3CkM'
-  },
-  {
-    id: 6,
-    title: '',
-    color: '#0a0a0a',
-    textColor: '#333',
-    empty: true
+    titleScale: 1.15,
+    videoUrl: 'https://youtu.be/3tG_8cL3CkM',
   },
 ];
 
-// Dust particle component
+// Memoized dust particle component so particles stay smooth across hover updates
 function DustParticles({ active }) {
-  const particles = Array.from({ length: 30 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 2 + 1,
-    duration: Math.random() * 3 + 2,
-    delay: Math.random() * 2,
-  }));
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 28 }, (_, i) => ({
+        id: i,
+        x: ((i * 37.3 + 11) % 96) + 2,
+        y: ((i * 53.7 + 7) % 94) + 3,
+        size: (i % 3) * 0.7 + 1,
+        duration: (i % 4) * 0.8 + 2.4,
+        delay: (i % 5) * 0.45,
+      })),
+    []
+  );
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-30">
@@ -82,16 +85,20 @@ function DustParticles({ active }) {
             width: p.size,
             height: p.size,
           }}
-          animate={active ? {
-            y: [0, -20, 0],
-            x: [0, 5, -5, 0],
-            opacity: [0, 0.8, 0],
-          } : { opacity: 0 }}
+          animate={
+            active
+              ? {
+                  y: [0, -18, 0],
+                  x: [0, 5, -5, 0],
+                  opacity: [0, 0.75, 0],
+                }
+              : { opacity: 0 }
+          }
           transition={{
             duration: p.duration,
             delay: p.delay,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
         />
       ))}
@@ -102,14 +109,15 @@ function DustParticles({ active }) {
 export default function FilmMenu({ onSelectFilm }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
-  // Calculate projector beam position based on hovered tile
   const getBeamTarget = (index) => {
-    if (index === null) return { x: 50, y: 50 }; // Center when nothing hovered
-    const row = Math.floor(index / 2);
-    const col = index % 2;
+    if (index === null) return { x: 50, y: 50 };
+    if (index === 0) return { x: 50, y: 18 };
+    const subIdx = index - 1;
+    const row = Math.floor(subIdx / 2) + 1;
+    const col = subIdx % 2;
     return {
       x: col === 0 ? 25 : 75,
-      y: row === 0 ? 16.6 : row === 1 ? 50 : 83.3,
+      y: row === 1 ? 52 : 84,
     };
   };
 
@@ -117,66 +125,48 @@ export default function FilmMenu({ onSelectFilm }) {
 
   return (
     <motion.div
-      className="absolute inset-0 w-full h-full"
-      initial={{ opacity: 0 }}
+      className="absolute inset-0 w-full h-full bg-[#0a0a0a]"
+      initial={{ opacity: 0.92 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8 }}
+      transition={{ duration: 0.25 }}
     >
-      {/* Main projector beam from the side - always visible */}
+      {/* Main projector beam */}
       <motion.div
         className="absolute inset-0 pointer-events-none z-40"
         animate={{
-          background: hoveredIndex !== null
-            ? `radial-gradient(ellipse 60% 80% at ${beamTarget.x}% ${beamTarget.y}%, rgba(255,248,220,0.25) 0%, rgba(255,248,220,0.1) 30%, transparent 60%)`
-            : `radial-gradient(ellipse 120% 120% at 50% 50%, rgba(255,248,220,0.12) 0%, rgba(255,248,220,0.05) 40%, transparent 70%)`,
+          background:
+            hoveredIndex !== null
+              ? `radial-gradient(ellipse 65% 80% at ${beamTarget.x}% ${beamTarget.y}%, rgba(255,248,220,0.25) 0%, rgba(255,248,220,0.1) 30%, transparent 60%)`
+              : `radial-gradient(ellipse 120% 120% at 50% 50%, rgba(255,248,220,0.12) 0%, rgba(255,248,220,0.05) 40%, transparent 70%)`,
         }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
       />
 
-      {/* Projector light cone from bottom-left corner */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none z-40"
-        style={{
-          background: `conic-gradient(from 45deg at -20% 120%, transparent 0deg, rgba(255,245,200,0.08) 20deg, rgba(255,245,200,0.15) 35deg, rgba(255,245,200,0.08) 50deg, transparent 70deg)`,
-        }}
-        animate={{
-          opacity: hoveredIndex !== null ? 0.3 : 1,
-        }}
-        transition={{ duration: 0.4 }}
-      />
-
-      {/* Secondary light wash from right */}
+      {/* Projector light cone */}
       <motion.div
         className="absolute inset-0 pointer-events-none z-40"
         style={{
-          background: `linear-gradient(105deg, transparent 30%, rgba(255,250,240,0.06) 50%, rgba(255,250,240,0.1) 70%, rgba(255,250,240,0.04) 85%, transparent 100%)`,
+          background:
+            'conic-gradient(from 45deg at -20% 120%, transparent 0deg, rgba(255,245,200,0.08) 20deg, rgba(255,245,200,0.15) 35deg, rgba(255,245,200,0.08) 50deg, transparent 70%)',
         }}
-        animate={{
-          opacity: hoveredIndex !== null ? 0.2 : 0.7,
-        }}
+        animate={{ opacity: hoveredIndex !== null ? 0.3 : 0.9 }}
         transition={{ duration: 0.4 }}
       />
 
-      {/* Animated dust particles in the projector beam */}
+      {/* Animated dust particles in projector beam */}
       <DustParticles active={true} />
 
-      {/* Film flicker effect overlay */}
+      {/* Subtle film flicker overlay */}
       <motion.div
         className="absolute inset-0 pointer-events-none z-50 mix-blend-overlay"
-        animate={{
-          opacity: [0.02, 0.05, 0.02, 0.04, 0.02],
-        }}
-        transition={{
-          duration: 0.3,
-          repeat: Infinity,
-          ease: "steps(5)",
-        }}
+        animate={{ opacity: [0.02, 0.045, 0.02, 0.035, 0.02] }}
+        transition={{ duration: 0.35, repeat: Infinity, ease: 'steps(5)' }}
         style={{ backgroundColor: 'white' }}
       />
 
-      {/* Grid of films */}
-      <div className="absolute inset-0 w-full h-full grid grid-cols-2 grid-rows-3">
+      {/* 5-Film Grid: featured premiere spans full top row, 4 films in 2x2 below (zero empty dead tile) */}
+      <div className="absolute inset-0 w-full h-full grid grid-cols-2 grid-rows-3 gap-[2px] bg-black">
         {films.map((film, index) => {
           const isHovered = hoveredIndex === index;
           const isOtherHovered = hoveredIndex !== null && hoveredIndex !== index;
@@ -184,164 +174,110 @@ export default function FilmMenu({ onSelectFilm }) {
           return (
             <motion.button
               key={film.id}
-              disabled={film.empty}
+              type="button"
+              aria-label={`Watch ${film.title} (${film.year})`}
               className={`
-                relative overflow-hidden
+                relative overflow-hidden cursor-pointer
                 flex items-center justify-center
                 font-typewriter text-[10px] sm:text-xs md:text-sm lg:text-base
                 leading-tight text-center
-                ${film.empty ? 'cursor-default' : 'cursor-pointer'}
+                focus-visible:outline-2 focus-visible:outline-[#c4a882]
+                ${film.featured ? 'col-span-2' : ''}
               `}
               style={{
                 backgroundColor: film.color,
                 color: film.textColor,
-                backgroundImage: film.thumbnail ? `url(${film.thumbnail})` : 'none',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
               }}
-              onClick={() => !film.empty && onSelectFilm(film)}
-              onMouseEnter={() => !film.empty && setHoveredIndex(index)}
+              onClick={() => onSelectFilm(film)}
+              onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
-              animate={{
-                zIndex: isHovered ? 20 : 1,
-              }}
-              whileTap={!film.empty ? { scale: 0.98 } : {}}
-              transition={{ duration: 0.3 }}
+              animate={{ zIndex: isHovered ? 20 : 1 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.25 }}
             >
-              {/* Base dark overlay */}
-              {!film.empty && film.thumbnail && (
-                <motion.div
-                  className="absolute inset-0 bg-black z-0"
-                  animate={{
-                    opacity: isHovered ? 0.2 : isOtherHovered ? 0.7 : 0.4,
-                  }}
-                  transition={{ duration: 0.4 }}
+              {/* Thumbnail with smooth zoom on hover */}
+              {film.thumbnail && (
+                <img
+                  src={film.thumbnail}
+                  alt=""
+                  className={`absolute inset-0 z-0 w-full h-full object-cover transition-transform duration-500 ${
+                    isHovered ? 'scale-105' : 'scale-100'
+                  }`}
                 />
               )}
 
+              {/* Base dark overlay */}
+              <motion.div
+                className="absolute inset-0 bg-black z-[5]"
+                initial={{ opacity: 0.34 }}
+                animate={{
+                  opacity: isHovered ? 0.16 : isOtherHovered ? 0.68 : 0.34,
+                }}
+                transition={{ duration: 0.35 }}
+              />
+
               {/* Focused projector spotlight on hovered tile */}
               <AnimatePresence>
-                {isHovered && !film.empty && (
+                {isHovered && (
                   <>
-                    {/* Main spotlight */}
                     <motion.div
                       className="absolute inset-0 pointer-events-none z-10"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.25 }}
                       style={{
-                        background: `
-                          radial-gradient(ellipse 80% 100% at 50% 50%,
-                            rgba(255,250,230,0.3) 0%,
-                            rgba(255,250,230,0.15) 40%,
-                            transparent 70%
-                          )
-                        `,
-                      }}
-                    />
-
-                    {/* Projector beam cone effect */}
-                    <motion.div
-                      className="absolute inset-0 pointer-events-none z-10"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.4 }}
-                      style={{
-                        background: `
-                          conic-gradient(
-                            from 200deg at 50% 130%,
-                            transparent 30deg,
-                            rgba(255,248,220,0.15) 60deg,
-                            rgba(255,248,220,0.25) 90deg,
-                            rgba(255,248,220,0.15) 120deg,
-                            transparent 150deg
-                          )
-                        `,
-                      }}
-                    />
-
-                    {/* Hot center glow */}
-                    <motion.div
-                      className="absolute inset-0 pointer-events-none z-10 mix-blend-overlay"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 0.5 }}
-                      exit={{ opacity: 0 }}
-                      style={{
-                        background: `radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, transparent 50%)`,
-                      }}
-                    />
-
-                    {/* Light rays */}
-                    <motion.div
-                      className="absolute inset-0 pointer-events-none z-10"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 0.4 }}
-                      exit={{ opacity: 0 }}
-                      style={{
-                        background: `
-                          repeating-linear-gradient(
-                            95deg,
-                            transparent 0px,
-                            transparent 15px,
-                            rgba(255,255,255,0.03) 15px,
-                            rgba(255,255,255,0.03) 17px
-                          )
-                        `,
-                      }}
-                    />
-
-                    {/* Vignette focus effect */}
-                    <motion.div
-                      className="absolute inset-0 pointer-events-none z-10"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      style={{
-                        boxShadow: 'inset 0 0 30px rgba(255,250,230,0.3)',
+                        background:
+                          'radial-gradient(ellipse 80% 100% at 50% 50%, rgba(255,250,230,0.28) 0%, rgba(255,250,230,0.12) 45%, transparent 72%)',
+                        boxShadow: 'inset 0 0 26px rgba(255,248,220,0.35)',
                       }}
                     />
                   </>
                 )}
               </AnimatePresence>
 
-              {/* Darkening overlay for non-hovered tiles */}
-              <AnimatePresence>
-                {isOtherHovered && !film.empty && (
-                  <motion.div
-                    className="absolute inset-0 bg-black pointer-events-none z-10"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.5 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
+              {/* Film title graphic */}
+              <motion.div
+                className="absolute inset-0 z-20 flex items-center justify-center"
+                animate={{ opacity: isOtherHovered ? 0.45 : 1 }}
+                transition={{ duration: 0.25 }}
+              >
+                {film.titleImage ? (
+                  <img
+                    src={film.titleImage}
+                    alt={film.title}
+                    className={`w-full h-full object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] ${
+                      film.featured ? 'p-3' : 'p-4'
+                    }`}
+                    style={{ transform: film.titleScale ? `scale(${film.titleScale})` : 'none' }}
                   />
+                ) : (
+                  <span className="relative px-2 py-1 max-w-[90%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                    {film.title}
+                  </span>
+                )}
+              </motion.div>
+
+              {/* Subtle PLAY cue on hover */}
+              <AnimatePresence>
+                {isHovered && (
+                  <motion.span
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute bottom-2 right-2.5 z-30 px-2 py-0.5 rounded-sm text-[10px] tracking-[0.2em] uppercase pointer-events-none"
+                    style={{
+                      fontFamily: "'Bebas Neue', sans-serif",
+                      color: '#f5e6cc',
+                      backgroundColor: 'rgba(10, 8, 6, 0.72)',
+                      border: '1px solid rgba(196, 168, 130, 0.5)',
+                    }}
+                  >
+                    ▶ WATCH • {film.year}
+                  </motion.span>
                 )}
               </AnimatePresence>
-
-              {/* Film title overlay */}
-              {!film.empty && (
-                <motion.div
-                  className="absolute inset-0 z-20 flex items-center justify-center"
-                  animate={{
-                    opacity: isOtherHovered ? 0.5 : 1,
-                  }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {film.titleImage ? (
-                    <img
-                      src={film.titleImage}
-                      alt={film.title}
-                      className="absolute inset-0 w-full h-full object-contain p-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
-                      style={{ transform: film.titleScale ? `scale(${film.titleScale})` : 'none' }}
-                    />
-                  ) : (
-                    <span className="relative px-2 py-1 max-w-[90%] text-shadow-lg drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                      {film.title}
-                    </span>
-                  )}
-                </motion.div>
-              )}
 
               {/* Film grain texture */}
               <div

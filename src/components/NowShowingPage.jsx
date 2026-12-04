@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { trackEvent } from '../utils/analytics';
 
 const films = [
   {
@@ -46,164 +46,82 @@ const films = [
   },
 ];
 
-// Playbill style - thumbnail left, title right
-function FilmCard({ film, index }) {
-  return (
-    <a
-      href={film.videoUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block"
-    >
-      <motion.div
-        className="mx-4 mb-3 flex gap-3"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.08 }}
-      >
-        {/* Thumbnail */}
+// Pixel-locked regions matching mobilemovies.jpg (800 x 1685): 5 equal bands from 15.5% to 91.0%
+const clickRegions = [
+  { film: films[0], top: 15.5, height: 15.1 },
+  { film: films[1], top: 30.6, height: 15.1 },
+  { film: films[2], top: 45.7, height: 15.1 },
+  { film: films[3], top: 60.8, height: 15.1 },
+  { film: films[4], top: 75.9, height: 15.1 },
+];
+
+export default function NowShowingPage() {
+  usePageMeta({
+    title: 'Films',
+    description:
+      'Films directed by Luke Wolsko including The Jealous Boyfriend and a Man Under the Bed (2025), Fish Delivery #95, Frog and Toad Theme, Batch 9e, and 1690 Photographs of 9/11 in Stop Motion.',
+  });
+
+  const isMobile = useIsMobile();
+  const mobileAspect = 800 / 1685;
+
+  if (isMobile) {
+    return (
+      <div className="h-[100dvh] w-screen bg-[#0a0806] flex items-center justify-center overflow-hidden">
+        {/* Aspect-ratio locked container so hotspots stay aligned on every phone ratio */}
         <div
-          className="w-24 h-16 flex-shrink-0 overflow-hidden rounded"
+          className="relative"
           style={{
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)',
+            aspectRatio: '800 / 1685',
+            height: `min(100dvh, calc(100vw / ${mobileAspect}))`,
+            width: `min(100vw, calc(100dvh * ${mobileAspect}))`,
           }}
         >
           <img
-            src={film.thumbnail}
-            alt={film.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* Title and details */}
-        <div className="flex-1 flex flex-col justify-center">
-          <h3
-            className="text-lg leading-tight"
-            style={{
-              fontFamily: "'Bebas Neue', sans-serif",
-              color: '#c4a882',
-              letterSpacing: '0.03em',
-            }}
-          >
-            {film.title}
-          </h3>
-          <p
-            className="text-[10px] tracking-wider uppercase mt-0.5"
-            style={{ color: 'rgba(196, 168, 130, 0.5)' }}
-          >
-            {film.year} • {film.role}
-          </p>
-        </div>
-      </motion.div>
-    </a>
-  );
-}
-
-export default function NowShowingPage() {
-  const isMobile = useIsMobile();
-  const [showFestivalModal, setShowFestivalModal] = useState(false);
-
-  // Click regions for each film (percentages of image dimensions)
-  const clickRegions = [
-    { film: films[0], top: 14, height: 17 },  // The Jealous Boyfriend
-    { film: films[1], top: 30.5, height: 16 },  // Fish Delivery #95
-    { film: films[2], top: 45.5, height: 16 },  // Frog and Toad Theme
-    { film: films[3], top: 61, height: 15 },    // Batch 9e
-    { film: films[4], top: 76, height: 15 },    // 1690 Photographs
-  ];
-
-  const handleFilmClick = (film) => {
-    if (film.onFestivalCircuit) {
-      setShowFestivalModal(true);
-    } else if (film.videoUrl) {
-      window.open(film.videoUrl, '_blank');
-    }
-  };
-
-  // Mobile layout
-  if (isMobile) {
-    return (
-      <div className="min-h-screen bg-[#0a0806] flex flex-col">
-        {/* Full-screen image with click regions */}
-        <div className="relative w-full h-screen">
-          <img
             src="/assets/mobilemovies.jpg"
-            alt="Movies"
-            className="w-full h-full object-contain"
+            alt="Movies by Luke Wolsko"
+            className="absolute inset-0 w-full h-full object-fill select-none"
           />
 
-          {/* Clickable film regions */}
+          {/* Native anchor links avoid iOS Safari popup blocking */}
           {clickRegions.map(({ film, top, height }) => (
-            <button
+            <a
               key={film.id}
-              onClick={() => handleFilmClick(film)}
-              className="absolute left-0 right-0 cursor-pointer hover:bg-white/10 transition-colors"
+              href={film.videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('film_play', { title: film.title, device: 'mobile' })}
+              className="absolute left-[5%] right-[5%] z-20 cursor-pointer active:bg-amber-200/20 transition-colors focus-visible:outline-2 focus-visible:outline-[#c4a882]"
               style={{
                 top: `${top}%`,
                 height: `${height}%`,
               }}
-              aria-label={film.title}
+              aria-label={`Watch ${film.title}`}
             />
           ))}
 
-          {/* Back to Site button */}
+          {/* Back to Site */}
           <Link
             to="/"
-            className="absolute left-0 right-0 bottom-0 h-[9%] cursor-pointer hover:bg-white/10 transition-colors"
-            aria-label="Back to site"
+            className="absolute left-[5%] right-[5%] bottom-0 h-[8.5%] z-20 cursor-pointer active:bg-amber-200/20 transition-colors"
+            aria-label="Back to Theater"
           />
         </div>
-
-        {/* Festival Circuit Modal */}
-        <AnimatePresence>
-          {showFestivalModal && (
-            <motion.div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-6"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowFestivalModal(false)}
-            >
-              <motion.div
-                className="bg-[#1a1a1a] rounded-lg p-8 max-w-sm text-center"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                                <h3
-                  className="text-lg font-serif tracking-wider mb-4"
-                  style={{ color: '#c4a882' }}
-                >
-                  Currently on the Festival Circuit
-                </h3>
-                <p className="text-white/60 text-sm leading-relaxed mb-6">
-                  This film is currently screening at film festivals and will be available to watch online once the festival run is complete.
-                </p>
-                <button
-                  onClick={() => setShowFestivalModal(false)}
-                  className="font-serif tracking-wider text-sm px-6 py-2 border border-[#c4a882]/50 text-[#c4a882] hover:bg-[#c4a882]/10 transition-colors rounded"
-                >
-                  Close
-                </button>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     );
   }
 
-  // Desktop - redirect to home (films are on the main projector screen)
   return (
     <div className="min-h-screen bg-[#0a0806] flex items-center justify-center">
-      <div className="text-center">
-        <p className="text-white/50 mb-4">Films are displayed on the projector screen</p>
+      <div className="text-center px-6">
+        <p className="text-white/60 mb-4 text-sm tracking-wide">
+          Films are screened directly on the main theater projector.
+        </p>
         <Link
           to="/"
-          className="font-serif tracking-wider text-[#c4a882] hover:text-white transition-colors"
+          className="inline-block px-5 py-2.5 border border-[#c4a882]/50 rounded-sm font-serif tracking-[0.2em] uppercase text-sm text-[#c4a882] hover:bg-[#c4a882]/10 hover:text-white transition-colors"
         >
-          Go to Theater →
+          Enter Theater →
         </Link>
       </div>
     </div>

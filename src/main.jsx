@@ -1,6 +1,7 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import './index.css'
 import App from './App.jsx'
 import ContactSocials from './components/ContactSocials.jsx'
@@ -9,10 +10,20 @@ import PostersPage from './components/PostersPage.jsx'
 import CommercialPage from './components/CommercialPage.jsx'
 import NowShowingPage from './components/NowShowingPage.jsx'
 import ExperimentsPage from './components/ExperimentsPage.jsx'
+import { captureVisitorRef } from './utils/analytics.js'
+
+function AnalyticsBridge() {
+  const location = useLocation();
+  useEffect(() => {
+    captureVisitorRef();
+  }, [location.pathname, location.search]);
+  return null;
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
+      <AnalyticsBridge />
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/contact" element={<ContactSocials />} />
@@ -22,6 +33,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/now-showing" element={<NowShowingPage />} />
         <Route path="/experiments" element={<ExperimentsPage />} />
       </Routes>
+      <Analytics />
     </BrowserRouter>
   </StrictMode>,
 )

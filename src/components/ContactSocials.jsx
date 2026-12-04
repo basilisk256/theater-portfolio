@@ -1,373 +1,257 @@
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { trackEvent } from '../utils/analytics';
 
+// Coordinates pixel-matched to contactpagebackground.jpg (1920 x 1025)
 const contactLinks = [
-  { label: 'EMAIL', url: 'mailto:wolskoluke@gmail.com', top: '6.5%', left: '9%', width: '18%', height: '12%', skewY: -1 },
-  { label: 'INSTAGRAM', url: 'https://www.instagram.com/lukewolsko/', top: '20.8%', left: '10.5%', width: '18%', height: '9%', skewY: -1 },
-  { label: 'LINKEDIN', url: 'https://www.linkedin.com/in/luke-wolsko/', top: '31%', left: '10%', width: '19%', height: '9%', skewY: -1 },
-  { label: 'YOUTUBE', url: 'https://www.youtube.com/@lukewolsko', top: '52%', left: '11%', width: '15%', height: '9%', skewY: -8.5 },
-  { label: 'IMDB', url: 'https://www.imdb.com/name/nm15865993/', top: '63%', left: '11%', width: '10%', height: '9%', skewY: -8.5 },
-  { label: 'LETTERBOXD', url: 'https://letterboxd.com/lukewolsko/', top: '71%', left: '10.5%', width: '20%', height: '9%', skewY: -9 },
-  { label: 'BACK TO SITE', path: '/', top: '83%', left: '10%', width: '22%', height: '9%', skewY: -9 },
+  { label: 'EMAIL', url: 'mailto:wolskoluke@gmail.com', top: '5.5%', left: '9.2%', width: '18.2%', height: '13%', skewY: 2 },
+  { label: 'INSTAGRAM', url: 'https://www.instagram.com/lukewolsko/', top: '19.5%', left: '9.8%', width: '19.8%', height: '10%', skewY: 0 },
+  { label: 'LINKEDIN', url: 'https://www.linkedin.com/in/luke-wolsko/', top: '30.2%', left: '10%', width: '19.4%', height: '10%', skewY: -1.5 },
+  { label: 'YOUTUBE', url: 'https://www.youtube.com/@lukewolsko', top: '50.5%', left: '10.2%', width: '16.8%', height: '10.5%', skewY: -6 },
+  { label: 'IMDB', url: 'https://www.imdb.com/name/nm15865993/', top: '61.5%', left: '10.2%', width: '11%', height: '10%', skewY: -6.5 },
+  { label: 'LETTERBOXD', url: 'https://letterboxd.com/lukewolsko/', top: '69.5%', left: '10.2%', width: '20.8%', height: '11.5%', skewY: -8 },
+  { label: 'BACK TO SITE', path: '/', top: '81.5%', left: '10.2%', width: '21.8%', height: '12%', skewY: -9.5 },
 ];
 
-// Mobile hotspots - adjusted for cropped view
-const mobileContactLinks = [
-  { label: 'EMAIL', url: 'mailto:wolskoluke@gmail.com', top: '8%', left: '10%', width: '70%', height: '10%', skewY: 4 },
-  { label: 'INSTAGRAM', url: 'https://www.instagram.com/lukewolsko/', top: '21.5%', left: '10%', width: '85%', height: '8%', skewY: -1 },
-  { label: 'LINKEDIN', url: 'https://www.linkedin.com/in/luke-wolsko/', top: '31.5%', left: '10%', width: '85%', height: '8%', skewY: -1 },
-  { label: 'YOUTUBE', url: 'https://www.youtube.com/@lukewolsko', top: '52.5%', left: '10%', width: '70%', height: '8%', skewY: -3 },
-  { label: 'IMDB', url: 'https://www.imdb.com/name/nm15865993/', top: '62.5%', left: '10%', width: '45%', height: '8%', skewY: -8.5 },
-  { label: 'LETTERBOXD', url: 'https://letterboxd.com/lukewolsko/', top: '71.5%', left: '10%', width: '85%', height: '8%', skewY: -9 },
-  { label: 'BACK TO SITE', path: '/', top: '84.5%', left: '10%', width: '90%', height: '8%', skewY: -9 },
-];
+function SignHotspot({ label, url, path, top, left, width, height, skewY = 0, isMobile = false }) {
+  const handleClick = () => {
+    if (!path) {
+      trackEvent('contact_click', { platform: label, device: isMobile ? 'mobile' : 'desktop' });
+    }
+  };
 
-function SignHotspot({ label, url, path, top, left, width, height, skewY = 0, debug = false, isMobile = false }) {
-  const content = (
+  const hotspotStyle = {
+    top,
+    left,
+    width,
+    height,
+    transform: skewY ? `skewY(${skewY}deg)` : 'none',
+  };
+
+  const inner = (
     <motion.div
-      className="absolute z-20 cursor-pointer"
-      style={{
-        top,
-        left,
-        width,
-        height,
-        transform: skewY ? `skewY(${skewY}deg)` : 'none',
-        backgroundColor: debug ? 'rgba(255, 0, 0, 0.4)' : 'transparent',
-        cursor: 'pointer',
-      }}
-      whileHover={!isMobile ? {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 0 25px rgba(255, 255, 255, 0.4), inset 0 0 15px rgba(255, 255, 255, 0.1)',
-      } : {}}
-      transition={{ duration: 0.2 }}
+      className="w-full h-full rounded-[2px] transition-colors active:bg-white/20"
+      whileHover={
+        !isMobile
+          ? {
+              backgroundColor: 'rgba(255, 255, 255, 0.14)',
+              boxShadow: '0 0 28px rgba(255, 240, 210, 0.45), inset 0 0 14px rgba(255, 255, 255, 0.16)',
+            }
+          : {}
+      }
+      transition={{ duration: 0.18 }}
     />
   );
 
-  // Use Link for internal navigation, <a> for external
   if (path) {
-    return <Link to={path}>{content}</Link>;
+    return (
+      <Link
+        to={path}
+        aria-label={label}
+        title={label}
+        className="absolute z-20 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#c4a882]"
+        style={hotspotStyle}
+      >
+        {inner}
+      </Link>
+    );
   }
 
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer">
-      {content}
+    <a
+      href={url}
+      target={url.startsWith('mailto:') ? undefined : '_blank'}
+      rel={url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+      aria-label={label}
+      title={label}
+      onClick={handleClick}
+      className="absolute z-20 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#c4a882]"
+      style={hotspotStyle}
+    >
+      {inner}
     </a>
   );
 }
 
+// Deterministic pseudo-random helper so city lights stay rock-solid across re-renders
+function seeded(i, salt) {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
 
 export default function ContactSocials() {
   usePageMeta({
-    title: 'Contact — Luke Wolsko',
+    title: 'Contact',
     description: 'Contact filmmaker Luke Wolsko. Email, Instagram, LinkedIn, YouTube, IMDb, and Letterboxd.',
   });
+
   const isMobile = useIsMobile();
 
-  // Image aspect ratio: 2816 x 1504
-  const aspectRatio = 2816 / 1504;
+  // Image dimensions: 1920 x 1025
+  const aspectRatio = 1920 / 1025;
+  // On mobile, frame the left 36% signpost column (691 x 1025) so the exact same image coordinates stay 100% pixel-locked
+  const mobileCropFraction = 0.36;
+  const mobileAspect = (1920 * mobileCropFraction) / 1025;
 
-  // Mobile layout - same image as desktop, cropped to show just the signs
+  const cityLights = useMemo(() => {
+    const paletteA = ['#ffcc66', '#ffffff', '#ff9944', '#ffffaa'];
+    const paletteB = ['#ffffff', '#ffffcc', '#ffeeaa', '#ffcc66'];
+
+    const makeCluster = (count, leftBase, leftSpan, topBase, topSpan, salt, palette) =>
+      Array.from({ length: count }, (_, i) => ({
+        key: `${salt}-${i}`,
+        left: leftBase + seeded(i, salt) * leftSpan,
+        top: topBase + seeded(i, salt + 1) * topSpan,
+        size: seeded(i, salt + 2) * 2 + 0.6,
+        duration: seeded(i, salt + 3) * 3 + 3,
+        delay: seeded(i, salt + 4) * 3,
+        brightness: i % 2 === 0 ? 3 : 2,
+        color: palette[Math.floor(seeded(i, salt + 5) * palette.length)],
+      }));
+
+    return [
+      ...makeCluster(30, 50, 6, 25, 15, 10, paletteA),
+      ...makeCluster(80, 85, 14, 20, 25, 20, paletteB),
+      ...makeCluster(40, 35, 10, 15, 20, 30, paletteA),
+    ];
+  }, []);
+
   if (isMobile) {
     return (
-      <div className="min-h-screen relative overflow-hidden bg-[#0a0f0a]">
-        {/* Background image - cropped to show left side with signs, no compression */}
-        <img
-          src="/assets/contactpagebackground.jpg"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ objectPosition: '10% center' }}
-        />
+      <div className="h-[100dvh] w-screen bg-[#0a0f0a] flex items-center justify-center overflow-hidden">
+        <div
+          className="relative overflow-hidden"
+          style={{
+            aspectRatio: `${Math.round(1920 * mobileCropFraction)} / 1025`,
+            height: `min(100dvh, calc(100vw / ${mobileAspect}))`,
+            width: `min(100vw, calc(100dvh * ${mobileAspect}))`,
+          }}
+        >
+          {/* Full-width inner coordinate stage shifted to show the signpost column with zero hotspot drift */}
+          <div
+            className="absolute top-0 left-0 h-full"
+            style={{ width: `${100 / mobileCropFraction}%` }}
+          >
+            <img
+              src="/assets/contactpagebackground.jpg"
+              alt="Contact Luke Wolsko"
+              className="absolute inset-0 w-full h-full object-fill select-none"
+            />
 
-        {/* Mobile hotspots */}
-        {mobileContactLinks.map((link) => (
-          <SignHotspot
-            key={link.label}
-            {...link}
-            debug={false}
-            isMobile={true}
-          />
-        ))}
+            {contactLinks.map((link) => (
+              <SignHotspot key={link.label} {...link} isMobile={true} />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
-  // Desktop layout (unchanged)
   return (
     <div className="relative w-full h-screen overflow-auto bg-[#0a0f0a] flex items-center justify-center">
-      {/* Aspect ratio container - scales to fill viewport (may overflow) */}
       <div
-        className="relative"
+        className="relative flex-shrink-0"
         style={{
           width: '100%',
           height: '100%',
           minWidth: `calc(100vh * ${aspectRatio})`,
           minHeight: `calc(100vw / ${aspectRatio})`,
-          aspectRatio: '2816 / 1504',
+          aspectRatio: '1920 / 1025',
         }}
       >
-        {/* Background Image */}
         <img
           src="/assets/contactpagebackground.jpg"
-          alt=""
-          className="absolute inset-0 w-full h-full"
+          alt="Contact Luke Wolsko"
+          className="absolute inset-0 w-full h-full object-fill select-none"
         />
 
-        {/* Twinkling City Lights - Building windows, slow on/off like real city */}
+        {/* Twinkling LA skyline lights (memoized) */}
         <div className="absolute inset-0 pointer-events-none">
-          {/* City lights - left of theater, on the horizon/buildings only */}
-          {[...Array(30)].map((_, i) => {
-            const left = 50 + Math.random() * 6; // 50-56% (past the tree, left of theater)
-            const top = 25 + Math.random() * 15;  // 25-40% (horizon line, not sky)
-            const size = Math.random() * 2 + 0.5;
-            const duration = Math.random() * 3 + 3; // 3-6 seconds per cycle
-            const delay = Math.random() * 3;
-            const brightness = i % 2 === 0 ? 3 : 2; // variation in brightness
-
-            return (
-              <motion.div
-                key={`light-${i}`}
-                className="absolute rounded-full"
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  width: `${size}px`,
-                  height: `${size}px`,
-                  backgroundColor: ['#ffcc66', '#ffffff', '#ff9944', '#ffffaa'][Math.floor(Math.random() * 4)],
-                  boxShadow: `0 0 ${size * 4}px ${size * 2}px currentColor`,
-                  filter: `blur(${size * 0.8}px) brightness(${brightness})`,
-                }}
-                animate={{
-                  opacity: [1, 1, 1, 0.2, 0.2, 1], // bright, occasionally dim
-                }}
-                transition={{
-                  duration,
-                  repeat: Infinity,
-                  delay,
-                  type: 'tween',
-                  ease: 'linear',
-                }}
-              />
-            );
-          })}
-
-          {/* More lights on far right of screen */}
-          {[...Array(80)].map((_, i) => {
-            const left = 85 + Math.random() * 14; // 85-99% (far right)
-            const top = 20 + Math.random() * 25;  // 20-45% (horizon/buildings, not sky)
-            const size = Math.random() * 2 + 0.5;
-            const duration = Math.random() * 3 + 3; // 3-6 seconds
-            const delay = Math.random() * 3;
-            const brightness = i % 2 === 0 ? 3 : 2; // variation in brightness
-
-            return (
-              <motion.div
-                key={`right-${i}`}
-                className="absolute rounded-full"
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  width: `${size}px`,
-                  height: `${size}px`,
-                  backgroundColor: ['#ffffff', '#ffffcc', '#ffeeaa', '#ffcc66'][Math.floor(Math.random() * 4)],
-                  boxShadow: `0 0 ${size * 4}px ${size * 2}px currentColor`,
-                  filter: `blur(${size * 0.8}px) brightness(${brightness})`,
-                }}
-                animate={{
-                  opacity: [1, 1, 1, 0.2, 1], // bright, briefly dim
-                }}
-                transition={{
-                  duration,
-                  repeat: Infinity,
-                  delay,
-                  type: 'tween',
-                  ease: 'linear',
-                }}
-              />
-            );
-          })}
-
-          {/* City lights - top left near email sign and above tree */}
-          {[...Array(40)].map((_, i) => {
-            const left = 35 + Math.random() * 10; // 35-45% (city skyline area)
-            const top = 15 + Math.random() * 20;  // 15-35% (city skyline area)
-            const size = Math.random() * 2 + 0.5;
-            const duration = Math.random() * 3 + 3; // 3-6 seconds
-            const delay = Math.random() * 3;
-            const brightness = i % 2 === 0 ? 3 : 2; // variation in brightness
-
-            return (
-              <motion.div
-                key={`topleft-${i}`}
-                className="absolute rounded-full"
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  width: `${size}px`,
-                  height: `${size}px`,
-                  backgroundColor: ['#ffcc66', '#ffffff', '#ff9944', '#ffffaa'][Math.floor(Math.random() * 4)],
-                  boxShadow: `0 0 ${size * 4}px ${size * 2}px currentColor`,
-                  filter: `blur(${size * 0.8}px) brightness(${brightness})`,
-                }}
-                animate={{
-                  opacity: [1, 1, 1, 0.2, 0.2, 1], // bright, occasionally dim
-                }}
-                transition={{
-                  duration,
-                  repeat: Infinity,
-                  delay,
-                  type: 'tween',
-                  ease: 'linear',
-                }}
-              />
-            );
-          })}
+          {cityLights.map((light) => (
+            <motion.div
+              key={light.key}
+              className="absolute rounded-full"
+              style={{
+                left: `${light.left}%`,
+                top: `${light.top}%`,
+                width: `${light.size}px`,
+                height: `${light.size}px`,
+                backgroundColor: light.color,
+                boxShadow: `0 0 ${light.size * 4}px ${light.size * 2}px currentColor`,
+                filter: `blur(${light.size * 0.8}px) brightness(${light.brightness})`,
+              }}
+              animate={{ opacity: [1, 1, 1, 0.2, 0.2, 1] }}
+              transition={{
+                duration: light.duration,
+                repeat: Infinity,
+                delay: light.delay,
+                type: 'tween',
+                ease: 'linear',
+              }}
+            />
+          ))}
         </div>
 
-        {/* Airplane container - clips planes so they don't fly over signs */}
+        {/* Airplanes crossing night sky */}
         <div
           className="absolute pointer-events-none overflow-hidden"
-          style={{
-            top: 0,
-            left: '28%',
-            right: 0,
-            bottom: 0,
-          }}
+          style={{ top: 0, left: '28%', right: 0, bottom: 0 }}
         >
-          {/* Airplane crossing sky */}
           <motion.div
             className="absolute"
-            style={{
-              top: '12%',
-            }}
-            animate={{
-              left: ['100%', '-10%'],
-            }}
-            transition={{
-              duration: 45,
-              repeat: Infinity,
-              ease: 'linear',
-              repeatDelay: 20,
-            }}
+            style={{ top: '12%' }}
+            animate={{ left: ['100%', '-10%'] }}
+            transition={{ duration: 45, repeat: Infinity, ease: 'linear', repeatDelay: 20 }}
           >
-            {/* Plane body */}
             <div
               className="relative"
-              style={{
-                width: '8px',
-                height: '2px',
-                backgroundColor: '#888',
-                boxShadow: '0 0 3px rgba(255,255,255,0.3)',
-              }}
+              style={{ width: '8px', height: '2px', backgroundColor: '#888', boxShadow: '0 0 3px rgba(255,255,255,0.3)' }}
             >
-              {/* Blinking lights */}
               <motion.div
                 className="absolute rounded-full"
-                style={{
-                  width: '3px',
-                  height: '3px',
-                  top: '-1px',
-                  left: '0px',
-                  backgroundColor: '#ff0000',
-                }}
-                animate={{
-                  opacity: [1, 0, 1],
-                }}
-                transition={{
-                  duration: 1,
-                  repeat: Infinity,
-                }}
+                style={{ width: '3px', height: '3px', top: '-1px', left: '0px', backgroundColor: '#ff0000' }}
+                animate={{ opacity: [1, 0, 1] }}
+                transition={{ duration: 1, repeat: Infinity }}
               />
               <motion.div
                 className="absolute rounded-full"
-                style={{
-                  width: '2px',
-                  height: '2px',
-                  top: '-0.5px',
-                  right: '0px',
-                  backgroundColor: '#00ff00',
-                }}
-                animate={{
-                  opacity: [0, 1, 0],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                }}
+                style={{ width: '2px', height: '2px', top: '-0.5px', right: '0px', backgroundColor: '#00ff00' }}
+                animate={{ opacity: [0, 1, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
               />
-              {/* White strobe */}
               <motion.div
                 className="absolute rounded-full"
-                style={{
-                  width: '2px',
-                  height: '2px',
-                  top: '0px',
-                  left: '3px',
-                  backgroundColor: '#ffffff',
-                  boxShadow: '0 0 4px #ffffff',
-                }}
-                animate={{
-                  opacity: [0, 1, 0],
-                }}
-                transition={{
-                  duration: 0.1,
-                  repeat: Infinity,
-                  repeatDelay: 1.2,
-                }}
+                style={{ width: '2px', height: '2px', top: '0px', left: '3px', backgroundColor: '#ffffff', boxShadow: '0 0 4px #ffffff' }}
+                animate={{ opacity: [0, 1, 0] }}
+                transition={{ duration: 0.1, repeat: Infinity, repeatDelay: 1.2 }}
               />
             </div>
           </motion.div>
 
-          {/* Second airplane (different timing) */}
           <motion.div
             className="absolute"
-            style={{
-              top: '8%',
-            }}
-            animate={{
-              left: ['-5%', '105%'],
-            }}
-            transition={{
-              duration: 60,
-              repeat: Infinity,
-              ease: 'linear',
-              delay: 30,
-              repeatDelay: 40,
-            }}
+            style={{ top: '8%' }}
+            animate={{ left: ['-5%', '105%'] }}
+            transition={{ duration: 60, repeat: Infinity, ease: 'linear', delay: 30, repeatDelay: 40 }}
           >
             <div
               className="relative"
-              style={{
-                width: '6px',
-                height: '1.5px',
-                backgroundColor: '#666',
-                boxShadow: '0 0 2px rgba(255,255,255,0.2)',
-              }}
+              style={{ width: '6px', height: '1.5px', backgroundColor: '#666', boxShadow: '0 0 2px rgba(255,255,255,0.2)' }}
             >
               <motion.div
                 className="absolute rounded-full"
-                style={{
-                  width: '2px',
-                  height: '2px',
-                  top: '-0.5px',
-                  left: '2px',
-                  backgroundColor: '#ff0000',
-                }}
-                animate={{
-                  opacity: [1, 0, 1],
-                }}
-                transition={{
-                  duration: 1.2,
-                  repeat: Infinity,
-                }}
+                style={{ width: '2px', height: '2px', top: '-0.5px', left: '2px', backgroundColor: '#ff0000' }}
+                animate={{ opacity: [1, 0, 1] }}
+                transition={{ duration: 1.2, repeat: Infinity }}
               />
             </div>
           </motion.div>
         </div>
 
-        {/* Clickable Sign Hotspots */}
+        {/* Clickable signpost hotspots */}
         {contactLinks.map((link) => (
           <SignHotspot key={link.label} {...link} isMobile={false} />
         ))}

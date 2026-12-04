@@ -6,24 +6,32 @@ import VideoPlayer from './components/VideoPlayer';
 import PlaybillModal from './components/PlaybillModal';
 import DebugPanel from './components/DebugPanel';
 import { useAudio } from './hooks/useAudio';
+import { usePageMeta } from './hooks/usePageMeta';
+import { trackEvent } from './utils/analytics';
 
 function App() {
+  usePageMeta({
+    title: null,
+    description:
+      'Luke Wolsko is a filmmaker and director based in New York. Working across live-action narrative, stop motion animation, broadcast direction, and experimental film.',
+  });
+
   // State
   const [selectedFilm, setSelectedFilm] = useState(null);
   const [modal, setModal] = useState({ isOpen: false, type: null });
   const [debugMode, setDebugMode] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
 
-  // Screen calibration config - matched to white screen area in theater photo
+  // Screen calibration config - pixel-matched to white screen inside theatermainbackground_3_22.webp
   const [screenConfig, setScreenConfig] = useState({
-    top: 33,      // % from top
-    left: 32,     // % from left
-    width: 36,    // % width
-    height: 45,   // % height
+    top: 36.2,    // % from top
+    left: 32.1,   // % from left
+    width: 35.7,  // % width
+    height: 36.9, // % height
     skewX: 0,     // degrees
     skewY: 0,     // degrees
-    rotateX: 0,   // degrees (for perspective)
-    rotateY: 0,   // degrees (for perspective)
+    rotateX: 0,   // degrees
+    rotateY: 0,   // degrees
     perspective: 1000, // px
   });
 
@@ -33,6 +41,7 @@ function App() {
   // Handlers
   const handleSelectFilm = (film) => {
     playSound('click');
+    trackEvent('film_play', { title: film.title, device: 'desktop' });
     setSelectedFilm(film);
   };
 
@@ -41,31 +50,26 @@ function App() {
     setSelectedFilm(null);
   };
 
-  const handleOpenModal = (type) => {
-    playSound('open');
-    setModal({ isOpen: true, type });
-  };
-
   const handleCloseModal = () => {
     playSound('close');
     setModal({ isOpen: false, type: null });
   };
 
-  // Toggle debug mode with keyboard shortcut
+  // Toggle debug mode or audio with keyboard shortcuts
   const handleKeyDown = (e) => {
     if (e.key === 'd' && e.ctrlKey) {
       e.preventDefault();
-      setDebugMode(!debugMode);
+      setDebugMode((prev) => !prev);
     }
     if (e.key === 'm' && e.ctrlKey) {
       e.preventDefault();
-      setAudioEnabled(!audioEnabled);
+      setAudioEnabled((prev) => !prev);
     }
   };
 
   return (
     <div
-      className="w-screen h-screen"
+      className="w-screen h-screen outline-none"
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
@@ -97,7 +101,6 @@ function App() {
           )}
         </ProjectorScreen>
 
-
         {/* Playbill Modal */}
         <PlaybillModal
           isOpen={modal.isOpen}
@@ -114,11 +117,6 @@ function App() {
             onToggleDebug={() => setDebugMode(false)}
           />
         )}
-
-        {/* Keyboard shortcuts hint */}
-        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-white/20 text-xs font-mono z-10">
-          Ctrl+D: Debug | Ctrl+M: Audio
-        </div>
       </CinemaEnvironment>
     </div>
   );
