@@ -28,25 +28,25 @@ function ResumeContent({ compact = false }) {
         <h3 className="text-[#e6d3b3] font-medium tracking-wider uppercase text-xs mb-2">Experience</h3>
         <ul className={`space-y-1.5 ${compact ? 'text-xs' : 'text-sm'}`}>
           <li>
-            <span className="text-white/90">Fact Machine / Fact Machine News Network</span> — Director &amp; Creative Producer (Current)
+            <span className="text-white/90">Fact Machine / Fact Machine News Network</span> — Director (Mar 2025 – Present)
             <span className="block text-white/50 text-xs mt-0.5">
               Directing live multi-cam FNN broadcasts, commercials, 3D/AI spots, social reels, and custom OBS/post-production tools.
             </span>
           </li>
           <li>
-            <span className="text-white/90">Metalwork Pictures</span> — Development Executive (under director Andrew Levitas)
+            <span className="text-white/90">Metalwork Pictures</span> — Assistant to Director Andrew Levitas (Sep 2024 – Present)
           </li>
           <li>
-            <span className="text-white/90">Cygnet Gin</span> — Creative Producer &amp; Web Redesign
+            <span className="text-white/90">Cygnet Gin</span> — Creative Assistant &amp; Web Redesign (Dec 2024 – Present)
           </li>
           <li>
-            <span className="text-white/90">Caveh Zahedi</span> — Hand-Drawn Frame-by-Frame Animator
+            <span className="text-white/90">JV8 Casting</span> — Casting Intern (Jan 2025 – Sep 2025)
           </li>
           <li>
-            <span className="text-white/90">Factory 25</span> — Distribution &amp; Production Intern
+            <span className="text-white/90">Factory 25</span> — Distribution &amp; Production Intern (May 2024 – May 2025)
           </li>
           <li>
-            <span className="text-white/90">JV8 Casting</span> — Casting Intern
+            <span className="text-white/90">Caveh Zahedi</span> — Stop-Motion / Hand-Drawn Animator (May 2024 – Feb 2025)
           </li>
         </ul>
       </div>
@@ -58,7 +58,7 @@ function ResumeContent({ compact = false }) {
             <em>The Jealous Boyfriend and a Man Under the Bed</em> (2025) — Writer / Director
           </li>
           <li>
-            <em>Fish Delivery #95</em> (2024) — Director (Best Stop Motion Animated Film, Allentown Film Festival)
+            <em>Fish Delivery #95</em> (2022) — Director (Best Stop Motion Animated Film, Allentown Film Festival)
           </li>
           <li>
             <em>Frog and Toad Theme</em> (2024) — Director
@@ -67,15 +67,18 @@ function ResumeContent({ compact = false }) {
             <em>Batch 9e</em> (2024) — Director
           </li>
           <li>
-            <em>Nocaretown</em> &amp; <em>Listen</em> — Producer
+            <em>Nocaretown</em> (2025) &amp; <em>Listen</em> (2024) — Producer
           </li>
         </ul>
       </div>
 
       <div>
-        <h3 className="text-[#e6d3b3] font-medium tracking-wider uppercase text-xs mb-2">Education</h3>
+        <h3 className="text-[#e6d3b3] font-medium tracking-wider uppercase text-xs mb-2">Education &amp; Awards</h3>
         <p className={compact ? 'text-xs' : 'text-sm'}>
-          New York University — B.F.A. Film &amp; Television, Minor in Business of Entertainment (GPA: 3.95)
+          New York University — B.A. Film &amp; Television, Minor in Business of Media &amp; Entertainment (May 2025, GPA: 3.93)
+        </p>
+        <p className="text-xs text-white/50 mt-1">
+          Lafayette College (2021–2023) • Marquis Fellow Scholarship • CaPA Scholar ($10,000 Short Filmmaking Grant)
         </p>
       </div>
 

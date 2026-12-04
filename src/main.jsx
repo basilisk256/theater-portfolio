@@ -10,12 +10,15 @@ import PostersPage from './components/PostersPage.jsx'
 import CommercialPage from './components/CommercialPage.jsx'
 import NowShowingPage from './components/NowShowingPage.jsx'
 import ExperimentsPage from './components/ExperimentsPage.jsx'
-import { captureVisitorRef } from './utils/analytics.js'
+import { initAnalytics, captureVisitorRef, trackPageView } from './utils/analytics.js'
+
+initAnalytics();
 
 function AnalyticsBridge() {
   const location = useLocation();
   useEffect(() => {
     captureVisitorRef();
+    trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
   return null;
 }
